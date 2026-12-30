@@ -164,6 +164,17 @@ def modal_link(url, label, classes="btn btn-primary"):
     return f'<a href="{url}" target="_blank" rel="noopener" data-open-in-church-center-modal="true" class="{classes}">{label}</a>'
 
 
+# The Clubb fund button and page details stop showing at this moment (end of Feb 10, 2027, Eastern).
+CLUBB_FUND_ENDS = "2027-02-11T00:00:00-05:00"
+
+
+def until(ends, content, after=""):
+    """Show content until `ends`, then `after`. The visitor's browser checks the date, so no rebuild is needed."""
+    return (f'<div data-until="{ends}">{content}</div><div hidden>{after}</div>'
+            '<script>(function(){var a=document.currentScript.previousElementSibling,c=a.previousElementSibling;'
+            'if(Date.now()>=Date.parse(c.dataset.until)){c.remove();a.hidden=false;}})();</script>')
+
+
 def plain_link(url, label, classes="btn btn-primary"):
     # Registrations can involve payment; those pages appear to block being
     # framed (the modal hangs on an infinite spinner), so these open normally.
@@ -368,7 +379,7 @@ def build():
     shutil.copytree(os.path.join(SRC, "assets"), os.path.join(DIST, "assets"))
     for path, title, description, content_fn in PAGES:
         render(path, title, description, content_fn())
-    # Reachable by direct URL only: not in the nav, footer, or any page, and kept out of search.
+    # Not in the nav or footer, and kept out of search.
     for path, title, description, content_fn in UNLISTED_PAGES:
         render(path, title, description, content_fn(), '<meta name="robots" content="noindex, nofollow">\n')
     write_sitemap_and_robots()
@@ -469,15 +480,11 @@ def home():
   <img src="assets/hero-church.webp" srcset="assets/hero-church-900.webp 900w, assets/hero-church.webp 2000w" sizes="100vw" width="2000" height="741" alt="The Blaise Baptist Church building">
 </div>
 
-<section class="section-tight">
-  <div class="wrap">
-    <div class="callout">
-      <h2>Benevolence Fund for the Clubb Family</h2>
-      <p>Blaise Baptist is receiving financial donations on behalf of Chris and Leah Clubb&rsquo;s sons through the link below. These funds will eventually be transferred into a trust being established for the boys. For those wishing to give by cash or check, please make checks payable to Blaise Baptist Church and designate to the Clubb Family Benevolence Fund. At this time, the Clubb family&rsquo;s immediate needs are provided for, and these donations will be set aside for the boys&rsquo; future needs.</p>
-      {plain_link(LINKS['clubb_fund'], "Give to the Clubb Family Fund")}
-    </div>
+{until(CLUBB_FUND_ENDS, """<section class="section-tight">
+  <div class="wrap hero-actions" style="margin-top:0;">
+    <a class="btn btn-primary" href="clubb-family-fund.html">Clubb Family Benevolence Fund</a>
   </div>
-</section>
+</section>""")}
 
 <section class="section-tight section-soft">
   <div class="wrap">
@@ -1166,6 +1173,26 @@ def classifieds():
 """
 
 
+def clubb_family_fund():
+    return f"""
+<div class="page-hero">
+  <div class="wrap">
+    <h1>Benevolence Fund for the Clubb Family</h1>
+  </div>
+</div>
+<section>
+  <div class="wrap wrap-narrow">
+{until(CLUBB_FUND_ENDS, f"""
+    <p>Blaise Baptist is receiving financial donations on behalf of Chris and Leah Clubb&rsquo;s sons through the link below. These funds will eventually be transferred into a trust being established for the boys.</p>
+    <p>For those wishing to give by cash or check, please make checks payable to Blaise Baptist Church and designate to the Clubb Family Benevolence Fund.</p>
+    <p>At this time, the Clubb family&rsquo;s immediate needs are provided for, and these donations will be set aside for the boys&rsquo; future needs.</p>
+    <p style="margin-top:24px;">{plain_link(LINKS['clubb_fund'], "Give to the Clubb Family Fund")}</p>
+""", """<p>This page is no longer active. For questions about the fund, call the church office at <a href="tel:3367513639">(336) 751-3639</a>.</p>""")}
+  </div>
+</section>
+"""
+
+
 PAGES = [
     ("index.html", "Home", "A place to belong. A faith worth living. Blaise Baptist Church, Mocksville, NC.", home),
     ("visit.html", "Plan Your Visit", "What to expect on your first Sunday at Blaise Baptist Church in Mocksville, NC: service times, parking, kids check-in, and directions.", visit),
@@ -1187,6 +1214,8 @@ PAGES = [
 
 UNLISTED_PAGES = [
     ("classifieds.html", "Open Positions", "Job openings at Blaise Baptist Church.", classifieds),
+    # Linked from the homepage until CLUBB_FUND_ENDS.
+    ("clubb-family-fund.html", "Clubb Family Benevolence Fund", "Give to the Clubb Family Benevolence Fund through Blaise Baptist Church.", clubb_family_fund),
 ]
 
 if __name__ == "__main__":
