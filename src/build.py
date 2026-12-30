@@ -31,6 +31,7 @@ LINKS = {
     # A new meal signup is created every week; the category page always lists the current one.
     "wednesday_meals": f"{CC}/registrations/events/category/110362",
     "give": "https://app.easytithe.com/App/Giving/blaise",
+    "clubb_fund": "https://app.easytithe.com/App/Form/1f285de5-f9f1-4e97-84e0-38175d376981",
     "facebook": "https://www.facebook.com/BlaiseChurch",
     "youtube": "https://www.youtube.com/@blaisebaptistchurch",
     "youtube_streams": "https://www.youtube.com/@blaisebaptistchurch/streams",
@@ -467,6 +468,16 @@ def home():
 <div class="hero-photo" data-live-hero data-youtube="{LINKS['youtube']}">
   <img src="assets/hero-church.webp" srcset="assets/hero-church-900.webp 900w, assets/hero-church.webp 2000w" sizes="100vw" width="2000" height="741" alt="The Blaise Baptist Church building">
 </div>
+
+<section class="section-tight">
+  <div class="wrap">
+    <div class="callout">
+      <h2>Benevolence Fund for the Clubb Family</h2>
+      <p>Blaise Baptist is receiving financial donations on behalf of Chris and Leah Clubb&rsquo;s sons through the link below. These funds will eventually be transferred into a trust being established for the boys. For those wishing to give by cash or check, please make checks payable to Blaise Baptist Church and designate to the Clubb Family Benevolence Fund. At this time, the Clubb family&rsquo;s immediate needs are provided for, and these donations will be set aside for the boys&rsquo; future needs.</p>
+      {plain_link(LINKS['clubb_fund'], "Give to the Clubb Family Fund")}
+    </div>
+  </div>
+</section>
 
 <section class="section-tight section-soft">
   <div class="wrap">
